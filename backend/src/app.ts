@@ -11,6 +11,7 @@ import { csrfProtection } from './api/middleware/csrf';
 import { db } from './db';
 import { StellarService } from './contracts/stellar';
 import { auditStateChange } from './api/middleware/auditLog';
+import { metricsHandler, metricsMiddleware } from './observability/metrics';
 import { buildStellarToml } from './api/utils/sep10';
 
 const app: Application = express();
@@ -85,6 +86,7 @@ app.use((req, res, next) => {
 });
 app.use(requestLogger);
 app.use(auditStateChange);
+app.use(metricsMiddleware);
 
 const healthHandler = (_req: Request, res: Response, next: NextFunction): void => {
   Promise.allSettled([db.ping(), StellarService.ping()])
@@ -105,6 +107,9 @@ const healthHandler = (_req: Request, res: Response, next: NextFunction): void =
 // Health checks stay unversioned so infra probes have a stable path.
 app.get('/health', healthHandler);
 app.get('/api/health', healthHandler);
+
+// Prometheus scrape endpoint (unversioned, like the health probes).
+app.get('/metrics', metricsHandler);
 
 // SEP-1 / SEP-10 discovery document publishing WEB_AUTH_ENDPOINT and SIGNING_KEY.
 app.get('/.well-known/stellar.toml', (req: Request, res: Response): void => {
