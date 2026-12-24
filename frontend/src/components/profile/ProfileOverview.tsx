@@ -9,6 +9,7 @@ import { NetworkBadge } from '@/components/ui/NetworkBadge';
 import { StellarAddress } from '@/components/ui/StellarAddress';
 import { KycStatusBadge } from '@/components/profile/KycStatusBadge';
 import { WorldIdVerification } from '@/components/profile/WorldIdVerification';
+import { TrustlinesSection } from '@/components/profile/TrustlinesSection';
 import { PushNotificationToggle } from '@/components/notifications/PushNotificationToggle';
 import { useBalances, type Balance } from '@/hooks/useBalances';
 import { useKycStatus } from '@/hooks/useKycStatus';
@@ -84,6 +85,7 @@ export function ProfileOverview() {
     connected,
     connecting,
     network,
+    networkPassphrase,
     expectedNetwork,
     networkMismatch,
     connect,
@@ -236,6 +238,16 @@ export function ProfileOverview() {
         worldId={kycData?.worldId}
         isStatusLoading={kycLoading}
         onVerified={() => void mutateKyc?.()}
+      />
+
+      <TrustlinesSection
+        publicKey={publicKey}
+        memberships={memberships}
+        networkPassphrase={networkPassphrase}
+        networkMismatch={networkMismatch}
+        onTrustlineAdded={() => {
+          void mutate();
+        }}
       />
 
       <Card className={styles.card}>
